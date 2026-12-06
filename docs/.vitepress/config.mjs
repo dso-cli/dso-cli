@@ -1,16 +1,17 @@
 import { defineConfig } from 'vitepress'
 
+const base = process.env.GITHUB_ACTIONS ? '/dso-cli/' : '/'
+
 export default defineConfig({
   title: 'DSO - DevSecOps Oracle',
   description: 'A DevSecOps CLI assistant powered by local AI',
   appearance: 'dark',
-  // Use repository base path on GitHub Pages.
-  base: process.env.GITHUB_ACTIONS ? '/dso-cli/' : '/',
+  base,
   // localhost URLs in the guides point to the locally running web UI.
   ignoreDeadLinks: 'localhostLinks',
   
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/icons/lock.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}icons/lock.svg` }],
     ['meta', { name: 'author', content: 'Ismail MOUYAHADA - Platform and DevSecOps Engineer' }]
   ],
 
