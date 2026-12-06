@@ -3,20 +3,18 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   title: 'DSO - DevSecOps Oracle',
   description: 'A DevSecOps CLI assistant powered by local AI',
+  appearance: 'dark',
   // Use repository base path on GitHub Pages.
   base: process.env.GITHUB_ACTIONS ? '/dso-cli/' : '/',
   // localhost URLs in the guides point to the locally running web UI.
   ignoreDeadLinks: 'localhostLinks',
   
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/icons/lock.svg' }],
     ['meta', { name: 'author', content: 'Ismail MOUYAHADA - Platform and DevSecOps Engineer' }]
   ],
 
   themeConfig: {
-    // Catppuccin theme colors
-    appearance: 'dark',
-    
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/' },

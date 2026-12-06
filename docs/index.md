@@ -7,7 +7,7 @@ hero:
   tagline: Your senior DevSecOps engineer in your terminal
   image:
     src: /logo.png
-    alt: DSO
+    alt: DSO project banner
   actions:
     - theme: brand
       text: Get Started
