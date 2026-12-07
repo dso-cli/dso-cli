@@ -31,7 +31,7 @@ client.GenerateStream(prompt, func(chunk string) {
 
 ### Flexible configuration
 
-- **Model**: `DSO_MODEL` variable (default: `llama3.1:8b`)
+- **Model**: `DSO_MODEL` variable (default: `qwen2.5:7b`)
 - **URL**: `OLLAMA_HOST` variable (default: `http://localhost:11434`)
 - Automatic detection of available models
 
@@ -111,7 +111,7 @@ dso check
 ollama list
 
 # Download model
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 ### Timeout

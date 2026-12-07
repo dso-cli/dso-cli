@@ -20,7 +20,9 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/' },
       { text: 'Commands', link: '/commands/' },
-      { text: 'API', link: '/CLI_API_DOCUMENTATION.md' },
+      { text: 'Configuration', link: '/configuration/' },
+      { text: 'Examples', link: '/examples/' },
+      { text: 'API', link: '/CLI_API_DOCUMENTATION' },
       { text: 'GitHub', link: 'https://github.com/dso-cli/dso-cli' }
     ],
 
@@ -66,6 +68,26 @@ export default defineConfig({
             { text: 'policy', link: '/commands/policy' },
             { text: 'sbom', link: '/commands/sbom' },
             { text: 'ci', link: '/commands/ci' }
+          ]
+        }
+      ],
+      '/configuration/': [
+        {
+          text: 'Configuration',
+          items: [
+            { text: 'Overview', link: '/configuration/' },
+            { text: 'Ollama', link: '/guide/ollama' },
+            { text: 'Installation', link: '/guide/installation' }
+          ]
+        }
+      ],
+      '/examples/': [
+        {
+          text: 'Examples',
+          items: [
+            { text: 'Usage examples', link: '/examples/' },
+            { text: 'Commands', link: '/commands/' },
+            { text: 'Web interface', link: '/guide/web-interface' }
           ]
         }
       ]

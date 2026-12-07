@@ -29,7 +29,7 @@ brew install ollama
 go build -o dso .
 
 # Download AI model
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 **Install Security Tools:**
@@ -58,7 +58,7 @@ curl -fsSL https://ollama.ai/install.sh | sh
 go build -o dso .
 
 # Download AI model
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 **Install Security Tools (Ubuntu/Debian):**
@@ -95,7 +95,7 @@ curl -fsSL https://ollama.ai/install.sh | sh
 go build -o dso .
 
 # Download AI model
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 **Install Security Tools:**
@@ -142,7 +142,7 @@ $env:GOARCH = "amd64"
 go build -o dso.exe .
 
 # Download AI model
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 **Install Security Tools (Windows):**

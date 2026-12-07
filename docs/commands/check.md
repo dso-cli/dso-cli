@@ -32,11 +32,11 @@ Output:
 📡 Connecting to Ollama... OK
 
  Available models:
- 👉 llama3.1:8b
+ 👉 qwen2.5:7b
  phi3
  mistral:7b
 
- Configured model: llama3.1:8b
+ Configured model: qwen2.5:7b
  Model available
 
  Everything is ready! You can run: dso audit .
@@ -66,9 +66,9 @@ If the configured model is not installed:
  Available models:
  phi3
 
- Configured model: llama3.1:8b
- Model llama3.1:8b is not installed
- Download it: ollama pull llama3.1:8b
+ Configured model: qwen2.5:7b
+ Model qwen2.5:7b is not installed
+ Download it: ollama pull qwen2.5:7b
 ```
 
 ## Troubleshooting
@@ -89,9 +89,9 @@ If the configured model is not installed:
 
 **Problem**: Model is not installed
 
-**Solution**: Download the model:
+**Solution**: Download the default model:
 ```bash
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 ### Wrong Model Configured

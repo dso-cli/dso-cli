@@ -38,7 +38,7 @@ The installation script automatically handles:
 1. **Go** - Checks if installed, installs if missing (via Homebrew on macOS, apt on Debian/Ubuntu)
 2. **DSO** - Builds the binary from source
 3. **Ollama** - Installs Ollama AI runtime
-4. **AI Model** - Downloads `llama3.1:8b` model (~4.7 GB)
+4. **AI Model** - Downloads `qwen2.5:7b` model (~4.7 GB)
 5. **Security Tools** (optional) - Trivy, gitleaks, grype, tfsec
 
 ## Requirements
@@ -184,7 +184,7 @@ ollama serve
 ollama list
 
 # Download model manually
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 
 # Or use a lighter model
 ollama pull phi3 # ~2.3 GB

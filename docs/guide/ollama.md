@@ -242,9 +242,9 @@ The first analysis may be slower as the model loads. Subsequent analyses are fas
 
 **Problem**: `model not found`
 
-**Solution**: Download the model:
+**Solution**: Download the default model:
 ```bash
-ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
 ```
 
 ### Slow Responses
