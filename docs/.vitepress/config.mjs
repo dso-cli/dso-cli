@@ -19,6 +19,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Guide', link: '/guide/' },
+      { text: 'Tools', link: '/tools/' },
       { text: 'Commands', link: '/commands/' },
       { text: 'Configuration', link: '/configuration/' },
       { text: 'Examples', link: '/examples/' },
@@ -40,6 +41,7 @@ export default defineConfig({
           text: 'Features',
           items: [
             { text: 'Architecture', link: '/guide/architecture' },
+            { text: 'Domain model', link: '/guide/modeling' },
             { text: 'Scanners', link: '/guide/scanners' },
             { text: 'Interactive UI', link: '/guide/interactive-ui' },
             { text: 'Web Interface', link: '/guide/web-interface' },
@@ -50,6 +52,63 @@ export default defineConfig({
           text: 'Roadmap',
           items: [
             { text: 'Future Plans', link: '/guide/roadmap' }
+          ]
+        }
+      ],
+      '/tools/': [
+        {
+          text: 'Catalog',
+          items: [
+            { text: 'All tools', link: '/tools/' },
+            { text: 'Scan pipeline', link: '/guide/scanners' },
+            { text: 'Domain model', link: '/guide/modeling' }
+          ]
+        },
+        {
+          text: 'SAST',
+          items: [
+            { text: 'Trivy', link: '/tools/trivy' },
+            { text: 'Semgrep', link: '/tools/semgrep' },
+            { text: 'Bandit', link: '/tools/bandit' },
+            { text: 'ESLint', link: '/tools/eslint' },
+            { text: 'Gosec', link: '/tools/gosec' },
+            { text: 'Brakeman', link: '/tools/brakeman' }
+          ]
+        },
+        {
+          text: 'Dependencies',
+          items: [
+            { text: 'Grype', link: '/tools/grype' },
+            { text: 'Snyk', link: '/tools/snyk' },
+            { text: 'Dependency-Check', link: '/tools/dependency-check' },
+            { text: 'npm', link: '/tools/npm' },
+            { text: 'pip-audit', link: '/tools/pip-audit' }
+          ]
+        },
+        {
+          text: 'Secrets',
+          items: [
+            { text: 'Gitleaks', link: '/tools/gitleaks' },
+            { text: 'TruffleHog', link: '/tools/trufflehog' },
+            { text: 'detect-secrets', link: '/tools/detect-secrets' }
+          ]
+        },
+        {
+          text: 'IaC and containers',
+          items: [
+            { text: 'tfsec', link: '/tools/tfsec' },
+            { text: 'Checkov', link: '/tools/checkov' },
+            { text: 'Terrascan', link: '/tools/terrascan' },
+            { text: 'Kics', link: '/tools/kics' },
+            { text: 'Hadolint', link: '/tools/hadolint' },
+            { text: 'Docker Bench', link: '/tools/docker-bench' }
+          ]
+        },
+        {
+          text: 'SBOM and policy',
+          items: [
+            { text: 'Syft', link: '/tools/syft' },
+            { text: 'OPA', link: '/tools/opa' }
           ]
         }
       ],

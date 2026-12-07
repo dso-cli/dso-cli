@@ -1,231 +1,106 @@
 # Architecture
 
-Understanding how DSO works under the hood.
+DSO is a local pipeline. The CLI detects what is in a repository, runs the security tools that match that repository, normalizes every result into one finding model, then asks a local Ollama model which few issues actually matter.
 
-## Overview
+**Developed by:** Ismail MOUYAHADA, Platform and DevSecOps Engineer.
 
-DSO is built with a modular architecture that separates concerns:
-
-```
-┌─────────────────────────────────────────┐
-│           CLI Commands (Cobra)          │
-│  audit │ fix │ why │ pr │ check │ ...  │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│         Internal Packages                  │
-├───────────────────────────────────────────┤
-│  scanner/  │  llm/  │  fixer/  │  ui/   │
-│  tools/    │  policy│  sbom/   │  ci/   │
-└──────────────┬───────────────────────────┘
-               │
-┌──────────────▼───────────────────────────┐
-│      External Tools & Services            │
-│  Trivy │ Grype │ gitleaks │ Ollama       │
-└──────────────────────────────────────────┘
-```
-
-## Core Components
-
-### CLI Layer (`cmd/`)
-
-The command layer uses [Cobra](https://github.com/spf13/cobra) for CLI structure:
-
-- **`root.go`**: Main command and version
-- **`audit.go`**: Security audit orchestration
-- **`fix.go`**: Automatic fix application
-- **`why.go`**: Vulnerability explanation
-- **`pr.go`**: Pull Request creation
-- **`check.go`**: Ollama status check
-- **`tools.go`**: Tool management
-- **`watch.go`**: Continuous monitoring
-- **`policy.go`**: Policy generation
-- **`sbom.go`**: SBOM generation
-- **`ci.go`**: CI/CD workflow generation
-
-### Scanner (`internal/scanner/`)
-
-Orchestrates multiple security scanners:
-
-- **`scanner.go`**: Main scanning logic
-- **`models.go`**: Data structures
-- **`progress.go`**: Progress tracking
-
-**Supported Scanners**:
-- Trivy (SAST, dependencies, IaC)
-- Grype (dependencies)
-- gitleaks (secrets)
-- tfsec (Terraform)
-
-### LLM Integration (`internal/llm/`)
-
-Local AI integration with Ollama:
-
-- **`ollama.go`**: Ollama API client
-- **`prompts.go`**: AI prompts and response parsing
-
-**Features**:
-- Streaming responses
-- Context management
-- Automatic model download
-- Error handling with retries
-
-### Fixer (`internal/fixer/`)
-
-Automatic fix application:
-
-- **`autofix.go`**: Fix logic for secrets and dependencies
-- **`patcher.go`**: Git patch application and PR creation
-
-### UI (`internal/ui/`)
-
-Beautiful terminal output:
-
-- **`rich.go`**: Formatted output with colors and emojis
-- Uses [Lipgloss](https://github.com/charmbracelet/lipgloss) for styling
-
-### Tools (`internal/tools/`)
-
-Tool detection and management:
-
-- **`detector.go`**: Detects installed tools
-- Platform-specific installation commands
-- Interactive installation prompts
-
-### Policy (`internal/policy/`)
-
-Security policy generation:
-
-- **`generator.go`**: OPA/Rego and CODEOWNERS generation
-
-### SBOM (`internal/sbom/`)
-
-SBOM generation:
-
-- **`generator.go`**: CycloneDX and SPDX format support
-
-### CI (`internal/ci/`)
-
-CI/CD workflow generation:
-
-- **`generator.go`**: GitHub Actions and GitLab CI templates
-
-## Data Flow
-
-### Audit Flow
+## Layers
 
 ```
-1. User runs: dso audit .
-   │
-   ├─► Check tools availability
-   │
-   ├─► Run scanners (parallel)
-   │   ├─► Trivy (SAST, dependencies)
-   │   ├─► Grype (dependencies)
-   │   ├─► gitleaks (secrets)
-   │   └─► tfsec (Terraform)
-   │
-   ├─► Aggregate results
-   │
-   ├─► Format for AI
-   │
-   ├─► Send to Ollama
-   │
-   ├─► Parse AI response
-   │
-   └─► Display beautiful summary
+┌──────────────────────────────────────────────┐
+│  cmd/          Cobra commands                │
+│  audit fix why pr check tools watch          │
+│  policy sbom ci completion                   │
+└────────────────────┬─────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────┐
+│  internal/                                   │
+│  scanner   findings, steps, dedup            │
+│  llm       Ollama client and analysis        │
+│  fixer     secret and dependency fixes       │
+│  ui        rich output and interactive TUI   │
+│  tools     catalog, detection, install       │
+│  policy    OPA/Rego and CODEOWNERS           │
+│  sbom      CycloneDX and SPDX                │
+│  ci        GitHub Actions and GitLab CI      │
+│  config    ~/.dso/config and DSO_MODEL       │
+└────────────────────┬─────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────┐
+│  Local processes                             │
+│  Trivy, Semgrep, Gitleaks, Grype, Ollama, …  │
+└──────────────────────────────────────────────┘
 ```
 
-### Fix Flow
+The optional web UI is a separate process. Vue runs on port 3000 and the Express API in `web/server.js` runs on port 3001. The API shells out to the same `dso` binary, so the scan model does not change between the terminal and the browser.
+
+See [Domain model](/guide/modeling) for the structs that cross these layers, and the [tool catalog](/tools/) for each scanner.
+
+## What `dso audit` does
+
+`RunFullScan` in `internal/scanner/scanner.go` builds a list of steps. A step runs only when the matching files exist. Steps run one after another. Inside a step, every installed tool for that step runs, the findings are merged, and duplicates are dropped by finding ID.
+
+| Step | Runs when | Tools |
+| --- | --- | --- |
+| Secrets | Always | Gitleaks, TruffleHog, detect-secrets. Trivy secret scan is the fallback when Gitleaks is missing. |
+| SAST Go | `*.go` or `go.mod` | Semgrep, Gosec, Trivy filesystem |
+| SAST JavaScript/TypeScript | `*.js`, `*.ts`, or `package.json` | Semgrep, ESLint, Trivy filesystem |
+| SAST Python | `*.py`, `requirements.txt`, or `Pipfile` | Semgrep, Bandit, Trivy filesystem |
+| SAST Java | `*.java`, `pom.xml`, or `build.gradle` | Semgrep, Trivy filesystem |
+| Dependencies | Always | Trivy vulnerability scan, Grype, Snyk, OWASP Dependency-Check |
+| Docker | Dockerfile or compose file | Hadolint, Trivy config |
+| Terraform | `*.tf` or `*.tfvars` | tfsec, Checkov, Terrascan, Kics, Trivy config |
+| Kubernetes | `*.yaml` or `*.yml` | Trivy config |
+
+Missing tools are skipped. A repository with only a README still runs the secret and dependency steps; those steps simply produce nothing if no scanner is installed.
+
+After the steps, `CalculateSummary` counts totals by severity. `dso audit` then sends that summary to Ollama through `internal/llm`. The model is asked for a short summary, a business impact, and the three to five fixes worth doing. The terminal UI prints that analysis. `--interactive` opens the TUI in `internal/ui/interactive.go` on the same finding list.
 
 ```
-1. User runs: dso fix .
-   │
-   ├─► Scan codebase
-   │
-   ├─► Identify fixable issues
-   │
-   ├─► For each fix:
-   │   ├─► Ask confirmation (if not --auto)
-   │   ├─► Apply fix
-   │   └─► Track applied fixes
-   │
-   └─► Report results
+detect files
+    → run enabled steps
+    → map each tool JSON into Finding
+    → deduplicate by ID
+    → summary counts
+    → Ollama AnalysisResult
+    → terminal or TUI
 ```
 
-## Design Principles
+## Commands around the scan
 
-### 1. Modularity
+| Package | Command | Responsibility |
+| --- | --- | --- |
+| `internal/llm` | `dso why` | Explains one vulnerability id with Ollama. It does not re-scan. |
+| `internal/fixer` | `dso fix` | Removes a secret line, or updates a critical dependency with npm, Go, or pip-audit. |
+| `internal/fixer` | `dso pr` | Applies fixes and opens a GitHub or GitLab pull request. |
+| `internal/tools` | `dso tools` | Lists the catalog and can install missing binaries. |
+| `internal/policy` | `dso policy` | Writes an OPA/Rego policy or a CODEOWNERS file from detected file types. |
+| `internal/sbom` | `dso sbom` | Builds CycloneDX 1.4 or SPDX from package manifests. |
+| `internal/ci` | `dso ci` | Writes a GitHub Actions or GitLab CI workflow that runs DSO. |
+| `internal/scanner` | `dso watch` | Re-runs the audit on an interval. |
 
-Each component is independent and can be tested separately.
+`dso check` only talks to Ollama. It confirms the daemon is reachable and that the configured model is installed. The default model is `qwen2.5:7b`, from `DSO_MODEL`, then `~/.dso/config`, then the built-in default.
 
-### 2. Extensibility
+## Design rules
 
-Easy to add new scanners, fixers, or output formats.
+1. **Local first.** Scan data stays on the machine. The only network call in the analysis path is to the local Ollama server.
+2. **Tools are optional.** Every scanner is detected with `exec.LookPath`. DSO degrades to the tools that are actually installed.
+3. **One finding shape.** Trivy, Semgrep, Gitleaks, and the others are parsed into `scanner.Finding` before anything else sees them.
+4. **Language detection, not configuration.** Steps turn on from filenames (`go.mod`, `package.json`, `*.tf`). There is no project config file for the scan itself.
+5. **Confirm destructive fixes.** `dso fix` asks before it edits a file, unless `--auto` is set.
 
-### 3. Local-First
+## Where to extend it
 
-Everything runs locally - no external API calls (except Ollama).
+**New scanner.** Add a `scanWith…` function that returns `[]Finding`, call it from the matching step in `RunFullScan` or `extended_scanners.go`, and add the binary to the catalog in `internal/tools/detector.go`.
 
-### 4. Zero Configuration
+**New fix.** Handle another `Finding.Type` in `AutoFix`. Today only `SECRET` and critical `DEPENDENCY` findings are applied.
 
-Automatic detection of languages, tools, and project structure.
+**New policy or SBOM format.** Add a case in `internal/policy/generator.go` or `internal/sbom/generator.go`. SBOM output today is CycloneDX and SPDX.
 
-### 5. User-Friendly
+## See also
 
-Beautiful output, clear error messages, helpful suggestions.
-
-## Technology Stack
-
-- **Language**: Go 1.24+
-- **CLI Framework**: [Cobra](https://github.com/spf13/cobra)
-- **UI**: [Lipgloss](https://github.com/charmbracelet/lipgloss)
-- **AI**: [Ollama](https://ollama.ai) (local)
-- **Scanners**: Trivy, Grype, gitleaks, tfsec
-
-## Extension Points
-
-### Adding a New Scanner
-
-1. Add scanner function in `internal/scanner/scanner.go`
-2. Add to `RunFullScan` steps
-3. Update tool detection in `internal/tools/detector.go`
-
-### Adding a New Fix Type
-
-1. Add fix function in `internal/fixer/autofix.go`
-2. Add to `AutoFix` switch statement
-3. Implement fix logic
-
-### Adding a New Output Format
-
-1. Add format option in command
-2. Add formatter in `internal/ui/rich.go`
-3. Update help text
-
-## Performance Considerations
-
-- **Parallel Scanning**: Scanners run in parallel when possible
-- **Progress Tracking**: Real-time feedback for long operations
-- **Caching**: Results can be cached (future feature)
-- **Streaming**: AI responses stream for better UX
-
-## Security Considerations
-
-- **Local Execution**: No code leaves your machine
-- **Sandboxing**: Scanners run in isolated processes
-- **Input Validation**: All user input is validated
-- **Error Handling**: Graceful degradation on failures
-
-## About the Developer
-
-**DSO** is developed by **Ismail MOUYAHADA**, a **DevSecOps Engineer** and **Multi-Platform Software Developer**.
-
-With expertise in security automation, cloud infrastructure, and cross-platform development, Ismail created DSO to bring enterprise-grade security analysis to developers' terminals with zero configuration and complete privacy.
-
-## See Also
-
-- [Getting Started](/guide/getting-started): Start using DSO
-- [Ollama Integration](/guide/ollama): AI integration details
-- [Scanners](/guide/scanners): Scanner details
-
+- [Domain model](/guide/modeling)
+- [Tool catalog](/tools/)
+- [How scans pick tools](/guide/scanners)
+- [Ollama](/guide/ollama)
+- [Web interface](/guide/web-interface)

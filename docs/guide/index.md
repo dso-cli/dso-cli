@@ -108,4 +108,7 @@ dso sbom --format cyclonedx .
 
 - [Installation](/guide/installation): Install DSO in 3 steps
 - [Getting Started](/guide/getting-started): Run your first audit
+- [Architecture](/guide/architecture): How the pipeline is built
+- [Domain model](/guide/modeling): Findings, analysis, SBOM, policy
+- [Tool catalog](/tools/): One article per scanner
 - [Commands](/commands/): Discover all available commands

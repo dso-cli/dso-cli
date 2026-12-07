@@ -15,6 +15,8 @@ Complete documentation for DSO (DevSecOps Oracle) CLI tool.
 
 ### Core Guides
 - **[Architecture](guide/architecture.md)** - System architecture and design
+- **[Domain model](guide/modeling.md)** - Findings, analysis, SBOM, and policy
+- **[Tool catalog](tools/index.md)** - Articles for every integrated tool
 - **[Installation](guide/installation.md)** - Installation and setup
 - **[Interactive UI](guide/interactive-ui.md)** - Using the interactive terminal UI
 - **[Web Interface](guide/web-interface.md)** - Web UI features and usage
