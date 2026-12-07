@@ -2,8 +2,6 @@
 
 DSO (DevSecOps Oracle) is a DevSecOps CLI assistant powered by local AI that talks to you like a senior security engineer sitting next to you.
 
-**Developed by:** Ismail MOUYAHADA - DevSecOps Engineer & Multi-Platform Software Developer
-
 ## Why DSO?
 
 ### The Problem

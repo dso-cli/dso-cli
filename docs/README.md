@@ -2,8 +2,6 @@
 
 Documentation built with VitePress and the Catppuccin theme.
 
-**Created by:** Ismail MOUYAHADA - Platform and DevSecOps Engineer
-
 ## Development
 
 ### Using PM2 (Recommended)

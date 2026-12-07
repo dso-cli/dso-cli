@@ -12,7 +12,7 @@ export default defineConfig({
   
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}icons/lock.svg` }],
-    ['meta', { name: 'author', content: 'Ismail MOUYAHADA - Platform and DevSecOps Engineer' }]
+    ['meta', { name: 'author', content: 'Ismail MOUYAHADA' }]
   ],
 
   themeConfig: {
@@ -153,8 +153,7 @@ export default defineConfig({
     },
 
     footer: {
-      message: 'Project created by Platform and DevSecOps Engineer Ismail MOUYAHADA',
-      copyright: 'Copyright © 2024-2026 Ismail MOUYAHADA. All rights reserved. MIT License.'
+      copyright: '© 2024-2026 Ismail MOUYAHADA · MIT License'
     },
 
     search: {

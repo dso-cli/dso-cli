@@ -1,7 +1,5 @@
 # DSO Documentation Index
 
-**Developed by Ismail MOUYAHADA**
-
 Complete documentation for DSO (DevSecOps Oracle) CLI tool.
 
 ## Getting Started
@@ -99,5 +97,4 @@ Complete documentation for DSO (DevSecOps Oracle) CLI tool.
 ---
 
 **Last Updated:** 2024-12-02  
-**Version:** 0.1.0  
-**Developed by Ismail MOUYAHADA**
+**Version:** 0.1.0

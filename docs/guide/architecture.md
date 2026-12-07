@@ -2,8 +2,6 @@
 
 DSO is a local pipeline. The CLI detects what is in a repository, runs the security tools that match that repository, normalizes every result into one finding model, then asks a local Ollama model which few issues actually matter.
 
-**Developed by:** Ismail MOUYAHADA, Platform and DevSecOps Engineer.
-
 ## Layers
 
 ```
