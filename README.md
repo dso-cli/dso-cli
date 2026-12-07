@@ -536,6 +536,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Request a Feature](https://github.com/dso-cli/dso-cli/issues/new?template=feature_request.md)
 - [Discussions](https://github.com/dso-cli/dso-cli/discussions)
 - [Security Issues](.github/SECURITY.md)
+- [Contact on LinkedIn](https://www.linkedin.com/in/ismail-mouyahada)
 
 ---
 

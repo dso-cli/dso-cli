@@ -153,6 +153,7 @@ export default defineConfig({
     },
 
     footer: {
+      message: 'Contact: <a href="https://www.linkedin.com/in/ismail-mouyahada">LinkedIn</a>',
       copyright: '© 2024-2026 Ismail MOUYAHADA · MIT License'
     },
 
@@ -161,7 +162,8 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/dso-cli/dso-cli' }
+      { icon: 'github', link: 'https://github.com/dso-cli/dso-cli' },
+      { icon: 'linkedin', link: 'https://www.linkedin.com/in/ismail-mouyahada' }
     ],
 
     editLink: {
